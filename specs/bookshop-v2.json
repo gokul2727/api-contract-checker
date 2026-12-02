@@ -1,0 +1,104 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Demo Bookshop API", "version": "2.0.0" },
+  "paths": {
+    "/books": {
+      "get": {
+        "parameters": [
+          { "name": "genre", "in": "query", "required": false, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer" } },
+          { "name": "region", "in": "query", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Book" } } } }
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NewBook" } } }
+        },
+        "responses": {
+          "201": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Book" } } } }
+        }
+      }
+    },
+    "/books/{id}": {
+      "get": {
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Book" } } } },
+          "404": {}
+        }
+      }
+    },
+    "/books/{id}/reviews": {
+      "get": {
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "type": "array", "items": { "type": "object", "properties": { "stars": { "type": "integer" } } } } } }
+          }
+        }
+      }
+    },
+    "/authors": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Author" } } } }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string" } } } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "required": ["id", "title", "author", "price"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "price": { "type": "string" },
+          "rating": { "type": "number" }
+        }
+      },
+      "NewBook": {
+        "type": "object",
+        "required": ["title", "author", "price", "isbn"],
+        "properties": {
+          "title": { "type": "string" },
+          "author": { "type": "string" },
+          "price": { "type": "number" },
+          "isbn": { "type": "string" },
+          "format": { "type": "string", "enum": ["hardcover", "paperback"] }
+        }
+      },
+      "Author": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
+      }
+    }
+  }
+}

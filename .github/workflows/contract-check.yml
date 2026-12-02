@@ -1,0 +1,50 @@
+name: API contract check
+
+on:
+  pull_request:
+    paths:
+      - 'specs/**'
+      - 'src/**'
+      - 'api-tests/**'
+
+jobs:
+  contract-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run unit tests for the checker
+        run: npm run test:unit
+
+      - name: Compare specs and run the selected API tests
+        id: check
+        continue-on-error: true
+        run: |
+          # Compares the spec on the base branch with the spec in this pull request.
+          git show origin/${{ github.base_ref }}:specs/bookshop-v1.json > old-spec.json
+          node bin/check.js old-spec.json specs/bookshop-v2.json --run --out report.md
+
+      - name: Add report to the job summary
+        if: always()
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-report
+          path: report.md
+
+      # A person reviews breaking changes. Mark this job as a required check and
+      # require a reviewer to approve, so a breaking change cannot merge unnoticed.
+      - name: Flag breaking changes
+        if: steps.check.outcome == 'failure'
+        run: |
+          echo "Breaking changes found. See the report in the job summary."
+          exit 1

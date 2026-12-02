@@ -1,0 +1,8 @@
+{
+  "GET /health": ["api-tests/health.test.js"],
+  "GET /books": ["api-tests/books-list.test.js"],
+  "POST /books": ["api-tests/book-create.test.js"],
+  "GET /books/{id}": ["api-tests/book-get.test.js"],
+  "DELETE /books/{id}": ["api-tests/book-delete.test.js"],
+  "GET /authors": ["api-tests/authors.test.js"]
+}

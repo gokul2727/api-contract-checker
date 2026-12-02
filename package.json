@@ -1,0 +1,13 @@
+{
+  "name": "api-contract-checker",
+  "version": "1.0.0",
+  "description": "Compares two OpenAPI specs, classifies breaking changes, selects affected tests and produces a review report.",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start:api": "node demo-api/server.js",
+    "test:unit": "node --test \"unit-tests/*.test.js\"",
+    "check": "node bin/check.js specs/bookshop-v1.json specs/bookshop-v2.json --run --out report.md"
+  }
+}
